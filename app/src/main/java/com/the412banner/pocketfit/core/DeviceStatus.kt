@@ -1,7 +1,6 @@
 package com.the412banner.pocketfit.core
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import com.the412banner.pocketfit.core.PrivilegeRunner.Backend
 
@@ -34,7 +33,7 @@ object DeviceStatusProvider {
                         .inputStream.bufferedReader().readText().trim()
                 }.getOrDefault("")
             }
-        val (installed, ver) = magiskInfo(ctx)
+        val (installed, ver) = magiskInfo(ctx, backend)
         return DeviceStatus(
             model = "${Build.MANUFACTURER} ${Build.MODEL}",
             androidRelease = Build.VERSION.RELEASE,
@@ -46,12 +45,36 @@ object DeviceStatusProvider {
         )
     }
 
-    private fun magiskInfo(ctx: Context): Pair<Boolean, String?> {
-        return try {
+    /**
+     * Detect Magisk.
+     *
+     * The package query only works for a visible, non-hidden install (and needs the
+     * <queries> entry in the manifest on API 30+). If the user hid the Magisk app it's
+     * repackaged under a random name, so the package query fails — in that case ask the
+     * `magisk` binary directly through the privilege backend, which is authoritative.
+     */
+    private fun magiskInfo(ctx: Context, backend: Backend): Pair<Boolean, String?> {
+        // Fast path: visible app package.
+        runCatching {
             val pi = ctx.packageManager.getPackageInfo("com.topjohnwu.magisk", 0)
-            true to pi.versionName
-        } catch (e: PackageManager.NameNotFoundException) {
-            false to null
+            return true to pi.versionName
         }
+
+        // Authoritative path: query the magisk binary (covers hidden/renamed app).
+        if (backend != Backend.NONE) {
+            for (bin in listOf("magisk", "/data/adb/magisk/magisk")) {
+                val r = PrivilegeRunner.runPrivileged(backend, listOf(bin, "-c"))
+                val v = r.output.trim()
+                if (r.ok && v.isNotEmpty() && !v.contains("not found", ignoreCase = true)) {
+                    return true to v
+                }
+            }
+            // Last resort: the magisk data dir exists.
+            val dir = PrivilegeRunner.runPrivileged(
+                backend, listOf("sh", "-c", "test -d /data/adb/magisk && echo yes")
+            )
+            if (dir.output.trim() == "yes") return true to null
+        }
+        return false to null
     }
 }
