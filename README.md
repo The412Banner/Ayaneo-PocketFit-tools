@@ -19,6 +19,29 @@ A collection of tools, scripts, and resources for the **Ayaneo Konkr Pocket Fit 
 
 ---
 
+## Pocket FIT Toolbox (app)
+
+Everything below is also wrapped into a single on-device Android app (`app/`), so you
+don't have to run shell scripts by hand. It uses the same vendor `/product/bin/xsu`
+pre-root helper the scripts rely on, so **it works on a stock device with no prior root**
+(and switches to Magisk `su` once you're rooted).
+
+**Tabs**
+- **Status** — device model, Android version, active boot slot, detected privilege backend (xsu / su), Magisk status.
+- **Backup** — dumps `boot_a`, `boot_b`, `init_boot_a`, `init_boot_b` to `/sdcard/bootbackup`.
+- **Root** — pick a payload source (offline-bundled / GitHub mirror / original) and patch + flash `init_boot` with a live console. Reboot is a deliberate button, not automatic.
+- **Apps** — install the bundled **Magisk v29** and **Scene**, and export the **YetAnotherBootloopProtector** module. *(Franco Kernel Manager is paid software and is not bundled — link to Google Play instead.)*
+- **Firmware** — links to AYANEO downloads, the OTA release, the original guide, and Discord.
+
+The Magisk payload (`magisk29.tgz`) is **bundled inside the APK**, so the offline root
+path needs no internet.
+
+**Build:** pushes build a debug APK via GitHub Actions
+(`.github/workflows/build-app.yml`) — grab it from the run's artifacts. Locally:
+`./gradlew assembleDebug` (needs JDK 17 + Android SDK).
+
+---
+
 ## Rooting Guide
 
 ### Step 1 — Back Up Your Boot Images

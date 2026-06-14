@@ -1,0 +1,12 @@
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+out/
+# downloaded working copies used while authoring (not app sources)
+pack/
+payload/
