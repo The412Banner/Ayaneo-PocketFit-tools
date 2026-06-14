@@ -21,6 +21,12 @@ A collection of tools, scripts, and resources for the **Ayaneo Konkr Pocket Fit 
 
 ## Pocket FIT Toolbox (app)
 
+> ⚠️ **NOT FULLY TESTED — USE AT YOUR OWN RISK.** This app is new and has **not** been
+> exhaustively tested. The **recommended** way to root is still the **manual script method**
+> documented below. If you choose to use this app, treat it exactly like the manual method:
+> you do so **entirely at your own risk**. And remember — **rooting your device voids your
+> warranty.**
+
 Everything below is also wrapped into a single on-device Android app (`app/`), so you
 don't have to run shell scripts by hand. It uses the same vendor `/product/bin/xsu`
 pre-root helper the scripts rely on, so **it works on a stock device with no prior root**
