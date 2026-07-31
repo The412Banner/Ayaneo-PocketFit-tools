@@ -105,7 +105,7 @@ private fun ToolboxApp() {
             Tab.BACKUP -> BackupScreen(mod, state, vm::runBackup, vm::clearLog)
             Tab.ROOT -> RootScreen(mod, state, vm::setSource, vm::runRoot, vm::reboot, vm::clearLog)
             Tab.DISPLAY -> DisplayScreen(mod)
-            Tab.APPS -> AppsScreen(mod, state)
+            Tab.APPS -> AppsScreen(mod, state, vm::installModule, vm::exportModule, vm::clearLog)
             Tab.FIRMWARE -> FirmwareScreen(mod)
         }
     }

@@ -80,6 +80,15 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Re-detect the privilege backend so the UI flips live once the user grants su. */
+    fun recheck() {
+        viewModelScope.launch {
+            val backend = withContext(Dispatchers.IO) { PrivilegeRunner.detect() }
+            val facts = withContext(Dispatchers.IO) { DisplayController.readFacts(backend) }
+            _state.update { it.copy(backend = backend, canOperate = backend != Backend.NONE, facts = facts) }
+        }
+    }
+
     // --- live editor mutations (no device effect until Apply) ---
 
     fun editColor(c: ColorSettings) = _state.update { it.copy(color = c) }
@@ -175,7 +184,7 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
         keep: () -> Unit,
     ) {
         val backend = _state.value.backend ?: return
-        if (_state.value.busy || _state.value.pending != null) return
+        if (!_state.value.canOperate || _state.value.busy || _state.value.pending != null) return
         pendingKeep = keep
         pendingRevert = revert
         viewModelScope.launch {
@@ -253,7 +262,7 @@ class DisplayViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun immediate(label: String, block: suspend (Backend) -> Unit) {
         val backend = _state.value.backend ?: return
-        if (_state.value.busy) return
+        if (!_state.value.canOperate || _state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, message = null) }
             withContext(Dispatchers.IO) { block(backend) }

@@ -12,6 +12,7 @@ data class DeviceStatus(
     val backend: Backend,
     val magiskInstalled: Boolean,
     val magiskVersion: String?,
+    val lmkdCushionInstalled: Boolean = false,
 ) {
     val privilegeLabel: String get() = when (backend) {
         Backend.ROOT -> "Rooted (su available)"
@@ -34,6 +35,9 @@ object DeviceStatusProvider {
                 }.getOrDefault("")
             }
         val (installed, ver) = magiskInfo(ctx, backend)
+        val lmkd = backend != Backend.NONE && PrivilegeRunner.runPrivileged(
+            backend, listOf("sh", "-c", "test -d /data/adb/modules/lmkd_cushion && echo yes"),
+        ).output.trim() == "yes"
         return DeviceStatus(
             model = "${Build.MANUFACTURER} ${Build.MODEL}",
             androidRelease = Build.VERSION.RELEASE,
@@ -42,6 +46,7 @@ object DeviceStatusProvider {
             backend = backend,
             magiskInstalled = installed,
             magiskVersion = ver,
+            lmkdCushionInstalled = lmkd,
         )
     }
 

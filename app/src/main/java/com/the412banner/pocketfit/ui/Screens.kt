@@ -369,21 +369,32 @@ fun RootScreen(
 // ---------------------------------------------------------------------------
 
 @Composable
-fun AppsScreen(modifier: Modifier, state: UiState) {
+fun AppsScreen(
+    modifier: Modifier,
+    state: UiState,
+    onInstallModule: (String) -> Unit,
+    onExportModule: (String) -> Unit,
+    onClear: () -> Unit,
+) {
     val ctx = LocalContext.current
+    val canOp = state.status?.canOperate == true
+    val enabled = canOp && !state.busy
     ScreenColumn(modifier) {
         TitleCard("Apps & Modules", "Install the bundled helpers")
+        if (!canOp) NoPrivilegeNotice()
 
         AppRow(
             name = "Magisk v29.0",
             desc = "The root manager. Install this BEFORE running the Root tab.",
             installed = state.status?.magiskInstalled == true,
+            enabled = enabled,
         ) { AssetTools.installApk(ctx, Bundled.MAGISK_APK) }
 
         AppRow(
             name = "Scene 9.4.7 Alpha",
             desc = "System tuning & performance utility (com.omarea.vtools). Needs root.",
             installed = false,
+            enabled = enabled,
         ) { AssetTools.installApk(ctx, Bundled.SCENE_APK) }
 
         val batteryLogInstalled = remember {
@@ -393,7 +404,34 @@ fun AppsScreen(modifier: Modifier, state: UiState) {
             name = "BatteryLog 1.6.0",
             desc = "Battery discharge monitor & logger with time-range graphs. By The412Banner.",
             installed = batteryLogInstalled,
+            enabled = enabled,
         ) { AssetTools.installApk(ctx, Bundled.BATTERYLOG_APK) }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("lmkd Cushion (AYANEO Pocket FIT)  v1.0", fontWeight = FontWeight.Bold)
+                    if (state.status?.lmkdCushionInstalled == true) {
+                        Text("Installed", color = Color(0xFF33D17A), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Text(
+                    "Stops low-memory kill-storms from killing your keyboard/launcher. Raises the " +
+                        "lmkd cushion so cached apps are evicted earlier. Reversible. By The412Banner.",
+                    color = Color(0xFF9FB0C0),
+                )
+                Button(
+                    onClick = { onInstallModule(Bundled.LMKD_CUSHION_ZIP) },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(if (state.status?.lmkdCushionInstalled == true) "Reinstall module" else "Install module") }
+                OutlinedButton(
+                    onClick = { onExportModule(Bundled.LMKD_CUSHION_ZIP) },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Export module zip") }
+            }
+        }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -405,9 +443,21 @@ fun AppsScreen(modifier: Modifier, state: UiState) {
                 )
                 OutlinedButton(
                     onClick = { AssetTools.shareFile(ctx, Bundled.BOOTLOOP_ZIP) },
+                    enabled = enabled,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Export module zip") }
             }
+        }
+
+        LogConsole(state.log, state.busy, state.lastSucceeded)
+        if (state.lastSucceeded == true && !state.busy) {
+            InfoCard {
+                Text("Module flashed.", fontWeight = FontWeight.Bold, color = Color(0xFF33D17A))
+                Text("Reboot to apply. Use the Root tab's reboot, or reboot manually.", color = Color(0xFF9FB0C0))
+            }
+        }
+        if (state.log.isNotEmpty() && !state.busy) {
+            OutlinedButton(onClick = onClear, modifier = Modifier.fillMaxWidth()) { Text("Clear log") }
         }
 
         Card(Modifier.fillMaxWidth()) {
@@ -431,7 +481,7 @@ fun AppsScreen(modifier: Modifier, state: UiState) {
 }
 
 @Composable
-private fun AppRow(name: String, desc: String, installed: Boolean, onInstall: () -> Unit) {
+private fun AppRow(name: String, desc: String, installed: Boolean, enabled: Boolean, onInstall: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -439,7 +489,7 @@ private fun AppRow(name: String, desc: String, installed: Boolean, onInstall: ()
                 if (installed) Text("Installed", color = Color(0xFF33D17A), fontWeight = FontWeight.SemiBold)
             }
             Text(desc, color = Color(0xFF9FB0C0))
-            Button(onClick = onInstall, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onInstall, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 Text(if (installed) "Reinstall / Update" else "Install")
             }
         }

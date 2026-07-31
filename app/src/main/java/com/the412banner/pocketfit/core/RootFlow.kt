@@ -122,4 +122,31 @@ object RootFlow {
 
     fun reboot(backend: Backend): PrivilegeRunner.ExecResult =
         PrivilegeRunner.runPrivileged(backend, listOf("reboot"))
+
+    // --- Magisk modules ---
+
+    private fun moduleScript(): String = """
+        MOD="${'$'}1"
+        echo "[*] Flashing module: ${'$'}MOD"
+        magisk --install-module "${'$'}MOD" || { echo "FAILED: magisk --install-module"; exit 1; }
+        echo "[*] Module installed. Reboot to apply."
+        echo DONE
+    """.trimIndent()
+
+    /** Flash a bundled Magisk module zip via `magisk --install-module`. */
+    fun runModuleInstall(ctx: Context, backend: Backend, assetName: String, onLine: (String) -> Unit): Int {
+        onLine("[*] Extracting $assetName ...")
+        val zip = AssetTools.extract(ctx, assetName)
+        val script = AssetTools.writeScript(ctx, "install_module.sh", moduleScript())
+        return PrivilegeRunner.streamScript(backend, script.absolutePath, listOf(zip.absolutePath), onLine)
+    }
+
+    /** Copy a bundled asset to /sdcard/Download via root (for manual flashing). */
+    fun exportToDownloads(ctx: Context, backend: Backend, assetName: String, onLine: (String) -> Unit): Int {
+        val f = AssetTools.extract(ctx, assetName)
+        val dest = "/sdcard/Download/$assetName"
+        val r = PrivilegeRunner.runPrivileged(backend, listOf("cp", f.absolutePath, dest))
+        onLine(if (r.ok) "[*] Saved to $dest" else "FAILED: ${r.output.trim()}")
+        return if (r.ok) 0 else 1
+    }
 }

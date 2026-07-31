@@ -57,7 +57,7 @@ data class DisplayFacts(
 object DisplayController {
 
     private const val HELPER = "com.the412banner.pocketfit.core.DisplayColorHelper"
-    const val BOOT_SCRIPT = "/data/adb/service.d/pocketfit_display.sh"
+    const val BOOT_SCRIPT = "/data/adb/service.d/pocketfit-color.sh"
 
     // --- reading current device facts ---
 
@@ -122,40 +122,59 @@ object DisplayController {
         return PrivilegeRunner.runPrivileged(backend, listOf("sh", "-c", cmd))
     }
 
-    // --- boot persistence (Magisk service.d) ---
+    // --- boot persistence ---
+    //
+    // Only the COLOR MATRIX needs re-applying on boot: the SurfaceFlinger transform
+    // is runtime-only and resets to identity each boot. DPI (display_density_forced),
+    // resolution (display size override) and refresh (peak/min_refresh_rate) all
+    // persist on their own, so we deliberately do NOT touch them here.
+    //
+    // Preferred path = a Magisk-style service.d script (module-grade: survives
+    // force-stop, no background limits, applies early). The app writes/removes it
+    // itself — the user installs no module. It reads the saved matrix params from a
+    // conf file so the script body stays static. When service.d isn't available
+    // (non-Magisk root), BootReceiver is the fallback.
 
-    /**
-     * Write a service.d script that re-applies the KEPT settings on every boot.
-     * The apk path is resolved live (`pm path`) so it survives app updates.
-     */
+    const val CONF_DIR = "/data/adb/pocketfit"
+    const val CONF = "$CONF_DIR/color.conf"
+
+    fun serviceDAvailable(backend: Backend): Boolean =
+        PrivilegeRunner.runPrivileged(
+            backend, listOf("sh", "-c", "test -d /data/adb/service.d && echo yes"),
+        ).output.trim() == "yes"
+
+    fun bootScriptInstalled(backend: Backend): Boolean =
+        PrivilegeRunner.runPrivileged(
+            backend, listOf("sh", "-c", "test -f $BOOT_SCRIPT && echo yes"),
+        ).output.trim() == "yes"
+
+    /** Persist the color params + install the service.d re-apply script. */
     fun writeBootScript(ctx: Context, backend: Backend, s: DisplayPrefs.State): ExecResult {
-        val lines = buildBootScript(s, ctx.packageName)
-        val staged = AssetTools.writeScript(ctx, "pocketfit_display.sh", lines)
-        val cmd = "mkdir -p /data/adb/service.d && " +
-            "cp ${staged.absolutePath} $BOOT_SCRIPT && chmod 0755 $BOOT_SCRIPT"
+        if (s.color.isNeutral) return removeBootScript(backend)
+        val staged = AssetTools.writeScript(ctx, "pocketfit-color.sh", bootScript(ctx.packageName))
+        val args = s.color.helperArgs()
+        val cmd = buildString {
+            append("mkdir -p $CONF_DIR && ")
+            append("printf '%s' '$args' > $CONF && ")
+            append("mkdir -p /data/adb/service.d && ")
+            append("cp ${staged.absolutePath} $BOOT_SCRIPT && chmod 0755 $BOOT_SCRIPT")
+        }
         return PrivilegeRunner.runPrivileged(backend, listOf("sh", "-c", cmd))
     }
 
     fun removeBootScript(backend: Backend): ExecResult =
-        PrivilegeRunner.runPrivileged(backend, listOf("sh", "-c", "rm -f $BOOT_SCRIPT"))
+        PrivilegeRunner.runPrivileged(backend, listOf("sh", "-c", "rm -f $BOOT_SCRIPT $CONF"))
 
-    private fun buildBootScript(s: DisplayPrefs.State, pkg: String): String {
-        val b = StringBuilder()
-        b.appendLine("#!/system/bin/sh")
-        b.appendLine("# Pocket FIT Toolbox — restore display settings on boot.")
-        b.appendLine("# Managed by the app; manual edits are overwritten.")
-        b.appendLine("while [ \"\$(getprop sys.boot_completed)\" != \"1\" ]; do sleep 2; done")
-        b.appendLine("sleep 4")
-        if (!s.color.isNeutral) {
-            b.appendLine("APK=\$(pm path $pkg 2>/dev/null | sed -n 's/^package://p' | head -n1)")
-            b.appendLine("[ -n \"\$APK\" ] && CLASSPATH=\$APK app_process /system/bin $HELPER ${s.color.helperArgs()}")
-        }
-        s.densityDpi?.let { b.appendLine("wm density $it") }
-        s.sizeWxH?.let { b.appendLine("wm size $it") }
-        s.refreshHz?.let {
-            b.appendLine("settings put system peak_refresh_rate $it")
-            b.appendLine("settings put system min_refresh_rate $it")
-        }
-        return b.toString()
-    }
+    private fun bootScript(pkg: String): String = """
+        #!/system/bin/sh
+        # Pocket FIT Toolbox — re-apply the screen color matrix on boot.
+        # Managed by the app; manual edits are overwritten.
+        CONF=$CONF
+        while [ "${'$'}(getprop sys.boot_completed)" != "1" ]; do sleep 2; done
+        sleep 4
+        [ -f "${'$'}CONF" ] || exit 0
+        ARGS=${'$'}(cat "${'$'}CONF")
+        APK=${'$'}(pm path $pkg 2>/dev/null | sed -n 's/^package://p' | head -n1)
+        [ -n "${'$'}APK" ] && CLASSPATH=${'$'}APK app_process /system/bin $HELPER ${'$'}ARGS
+    """.trimIndent()
 }

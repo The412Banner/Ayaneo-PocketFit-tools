@@ -142,6 +142,14 @@ class ToolboxViewModel(app: Application) : AndroidViewModel(app) {
         RootFlow.runRoot(getApplication(), backend, _state.value.rootSource, ::appendLine)
     }
 
+    fun installModule(assetName: String) = runJob { backend ->
+        RootFlow.runModuleInstall(getApplication(), backend, assetName, ::appendLine)
+    }
+
+    fun exportModule(assetName: String) = runJob { backend ->
+        RootFlow.exportToDownloads(getApplication(), backend, assetName, ::appendLine)
+    }
+
     fun reboot() {
         val backend = _state.value.status?.backend ?: return
         viewModelScope.launch(Dispatchers.IO) { RootFlow.reboot(backend) }

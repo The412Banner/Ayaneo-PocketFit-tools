@@ -13,6 +13,7 @@ object Bundled {
     const val SCENE_APK = "scene_9.4.7.apk"
     const val BATTERYLOG_APK = "batterylog_1.6.0.apk"
     const val BOOTLOOP_ZIP = "YetAnotherBootloopProtector-21-4.4.zip"
+    const val LMKD_CUSHION_ZIP = "lmkd_cushion-v1.0.zip"
 }
 
 object AssetTools {

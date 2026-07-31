@@ -22,6 +22,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,9 @@ import com.the412banner.pocketfit.core.ColorSettings
 fun DisplayScreen(modifier: Modifier) {
     val vm: DisplayViewModel = viewModel()
     val s by vm.state.collectAsStateWithLifecycle()
+
+    // Re-detect root each time the screen is entered so controls flip live once su is granted.
+    LaunchedEffect(Unit) { vm.recheck() }
 
     Column(
         modifier = modifier
@@ -92,27 +96,28 @@ fun DisplayScreen(modifier: Modifier) {
                     FilterChip(
                         selected = s.color == preset,
                         onClick = { vm.editColor(preset) },
+                        enabled = s.canOperate,
                         label = { Text(name) },
                     )
                 }
             }
             Divider(Modifier.padding(vertical = 2.dp))
-            ValueSlider("Saturation", s.color.saturation, 0.0f, 2.0f) {
+            ValueSlider("Saturation", s.color.saturation, 0.0f, 2.0f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(saturation = it))
             }
-            ValueSlider("Contrast", s.color.contrast, 0.5f, 1.5f) {
+            ValueSlider("Contrast", s.color.contrast, 0.5f, 1.5f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(contrast = it))
             }
-            ValueSlider("Red gain", s.color.rGain, 0.5f, 1.5f) {
+            ValueSlider("Red gain", s.color.rGain, 0.5f, 1.5f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(rGain = it))
             }
-            ValueSlider("Green gain", s.color.gGain, 0.5f, 1.5f) {
+            ValueSlider("Green gain", s.color.gGain, 0.5f, 1.5f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(gGain = it))
             }
-            ValueSlider("Blue gain", s.color.bGain, 0.5f, 1.5f) {
+            ValueSlider("Blue gain", s.color.bGain, 0.5f, 1.5f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(bGain = it))
             }
-            ValueSlider("Warmth", s.color.warmth, -1.0f, 1.0f) {
+            ValueSlider("Warmth", s.color.warmth, -1.0f, 1.0f, enabled = s.canOperate) {
                 vm.editColor(s.color.copy(warmth = it))
             }
             ApplyResetRow(
@@ -124,7 +129,7 @@ fun DisplayScreen(modifier: Modifier) {
         // ---- Scaling ----
         SectionCard("Scaling  (DPI & Resolution)") {
             Muted("Physical: ${s.facts.physicalW}×${s.facts.physicalH} @ ${s.facts.physicalDensity} dpi")
-            ValueSlider("Density (dpi)", (s.densityDpi ?: s.facts.physicalDensity).toFloat(), 300f, 560f, steps = 51) {
+            ValueSlider("Density (dpi)", (s.densityDpi ?: s.facts.physicalDensity).toFloat(), 300f, 560f, steps = 51, enabled = s.canOperate) {
                 vm.editDensity(it.toInt())
             }
             Text("Resolution scale", fontWeight = FontWeight.SemiBold)
@@ -133,6 +138,7 @@ fun DisplayScreen(modifier: Modifier) {
                     FilterChip(
                         selected = s.sizeScale == pct,
                         onClick = { vm.editSizeScale(pct) },
+                        enabled = s.canOperate,
                         label = { Text(if (pct == 100) "Native" else "$pct%") },
                     )
                 }
@@ -161,7 +167,7 @@ fun DisplayScreen(modifier: Modifier) {
 
         // ---- Advanced ----
         SectionCard("Advanced") {
-            ValueSlider("Font scale", s.fontScale, 0.80f, 1.30f, steps = 9,
+            ValueSlider("Font scale", s.fontScale, 0.80f, 1.30f, steps = 9, enabled = s.canOperate,
                 onChangeFinished = { vm.setFontScale() }) {
                 vm.editFontScaleLive(it)
             }
@@ -265,6 +271,7 @@ private fun ValueSlider(
     min: Float,
     max: Float,
     steps: Int = 0,
+    enabled: Boolean = true,
     onChangeFinished: (() -> Unit)? = null,
     onChange: (Float) -> Unit,
 ) {
@@ -279,6 +286,7 @@ private fun ValueSlider(
             onValueChangeFinished = onChangeFinished,
             valueRange = min..max,
             steps = steps,
+            enabled = enabled,
         )
     }
 }
