@@ -10,7 +10,8 @@ import java.io.File
 object Bundled {
     const val MAGISK_PAYLOAD = "magisk29.tgz"
     const val MAGISK_APK = "Magisk-v29.0.apk"
-    const val SCENE_APK = "scene_9.1.5.apk"
+    const val SCENE_APK = "scene_9.4.7.apk"
+    const val BATTERYLOG_APK = "batterylog_1.6.0.apk"
     const val BOOTLOOP_ZIP = "YetAnotherBootloopProtector-21-4.4.zip"
 }
 

@@ -8,6 +8,7 @@
     <!-- Needed on API 30+ to see the Magisk app via getPackageInfo. -->
     <queries>
         <package android:name="com.topjohnwu.magisk" />
+        <package android:name="com.the412banner.batterylog.debug" />
     </queries>
 
     <application

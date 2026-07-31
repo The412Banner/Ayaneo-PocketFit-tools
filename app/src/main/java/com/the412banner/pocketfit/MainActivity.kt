@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -30,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.the412banner.pocketfit.ui.AppsScreen
 import com.the412banner.pocketfit.ui.BackupScreen
+import com.the412banner.pocketfit.ui.DisplayScreen
 import com.the412banner.pocketfit.ui.FirmwareScreen
 import com.the412banner.pocketfit.ui.RootScreen
 import com.the412banner.pocketfit.ui.StatusScreen
@@ -39,6 +41,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
     STATUS("Status", Icons.Filled.Info),
     BACKUP("Backup", Icons.Filled.Backup),
     ROOT("Root", Icons.Filled.Security),
+    DISPLAY("Display", Icons.Filled.Tune),
     APPS("Apps", Icons.Filled.Apps),
     FIRMWARE("Firmware", Icons.Filled.SystemUpdate),
 }
@@ -89,6 +92,7 @@ private fun ToolboxApp() {
             Tab.STATUS -> StatusScreen(mod, state, vm::refresh)
             Tab.BACKUP -> BackupScreen(mod, state, vm::runBackup, vm::clearLog)
             Tab.ROOT -> RootScreen(mod, state, vm::setSource, vm::runRoot, vm::reboot, vm::clearLog)
+            Tab.DISPLAY -> DisplayScreen(mod)
             Tab.APPS -> AppsScreen(mod, state)
             Tab.FIRMWARE -> FirmwareScreen(mod)
         }

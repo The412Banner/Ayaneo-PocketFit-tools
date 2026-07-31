@@ -306,10 +306,19 @@ fun AppsScreen(modifier: Modifier, state: UiState) {
         ) { AssetTools.installApk(ctx, Bundled.MAGISK_APK) }
 
         AppRow(
-            name = "Scene 9.1.5",
+            name = "Scene 9.4.7 Alpha",
             desc = "System tuning & performance utility (com.omarea.vtools). Needs root.",
             installed = false,
         ) { AssetTools.installApk(ctx, Bundled.SCENE_APK) }
+
+        val batteryLogInstalled = remember {
+            runCatching { ctx.packageManager.getPackageInfo("com.the412banner.batterylog.debug", 0) }.isSuccess
+        }
+        AppRow(
+            name = "BatteryLog 1.6.0",
+            desc = "Battery discharge monitor & logger with time-range graphs. By The412Banner.",
+            installed = batteryLogInstalled,
+        ) { AssetTools.installApk(ctx, Bundled.BATTERYLOG_APK) }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
