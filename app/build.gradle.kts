@@ -12,7 +12,7 @@ android {
         minSdk = 29
         targetSdk = 34
         versionCode = 3
-        versionName = "1.1.0"
+        versionName = "1.2.0"
     }
 
     // AOSP platform testkey (PUBLIC key, safe to commit). A stable signature is
