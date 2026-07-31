@@ -29,12 +29,15 @@ Everything below lives in a single Android app (`app/`), so no manual scripting 
 - **Status** — device model, Android version, active boot slot, detected privilege backend (xsu / su), and Magisk status at a glance.
 - **Backup** — dumps `boot_a`, `boot_b`, `init_boot_a`, `init_boot_b` to `/sdcard/bootbackup`. Do this first.
 - **Root** — pick a payload source (offline-bundled / GitHub mirror / original) and patch + flash `init_boot` with a live console. Reboot is a deliberate button, never automatic.
-- **Apps** — one-tap install for the bundled **Magisk**, **Scene**, and **BatteryLog**, plus export of the **YetAnotherBootloopProtector** module. *(Franco Kernel Manager is paid software — linked to Google Play, not bundled.)*
+- **Display** — tune your screen live (no reboot): **Screen Color** with 12 presets + manual saturation/contrast/RGB/warmth (via the SurfaceFlinger color matrix), **DPI**, **resolution**, **refresh rate** (60/90/120/144/Auto), and font/animation tweaks. Every apply has a **10-second auto-revert** — look at the result and it snaps back unless you tap *Keep*, so a bad setting can never strand you. Optional *Apply on boot* re-applies your color automatically.
+- **Apps** — one-tap install for the bundled **Magisk**, **Scene**, and **BatteryLog**, plus the **lmkd Cushion** module (stops low-memory kill-storms) and export of **YetAnotherBootloopProtector**. *(Franco Kernel Manager is paid software — linked to Google Play, not bundled.)*
 - **Firmware** — quick links to AYANEO downloads, the manual OTA release, the original root guide, and Discord.
 
 The Magisk payload is **bundled inside the APK**, so the offline root path needs no internet.
 
-**Staying current:** the app checks its own GitHub releases and can keep itself up to date — so once you're in, you're in.
+**Root-gated by design:** every control that needs root stays disabled/grayed out until the app confirms working superuser access — grant it and everything unlocks live.
+
+**Staying current:** the app checks its own GitHub releases and can keep itself up to date — one-tap or fully automatic. Releases are signed with the AOSP `testkey` (v1+v2+v3) so updates install cleanly.
 
 ---
 
@@ -42,6 +45,8 @@ The Magisk payload is **bundled inside the APK**, so the offline root path needs
 
 | Release | Contents |
 |---|---|
+| **Pocket FIT Toolbox** (`v1.2.0`, Latest) | The signed app APK — install this |
+| **lmkd Cushion** (`lmkd-cushion-v1.0`) | Flashable Magisk module — stops low-memory kill-storms |
 | **Boot Backups** | Stock boot partition images captured before rooting |
 | **Konkr Root Pack** | Root scripts + Magisk + Scene + bootloop-protector module |
 | **Root Payload** | Standalone Magisk root payload (alternate hosted source) |
