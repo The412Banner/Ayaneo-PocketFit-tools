@@ -36,6 +36,7 @@ import com.the412banner.pocketfit.ui.FirmwareScreen
 import com.the412banner.pocketfit.ui.RootScreen
 import com.the412banner.pocketfit.ui.StatusScreen
 import com.the412banner.pocketfit.ui.ToolboxViewModel
+import com.the412banner.pocketfit.work.UpdateWorker
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     STATUS("Status", Icons.Filled.Info),
@@ -58,6 +59,7 @@ private val DarkColors = darkColorScheme(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UpdateWorker.schedule(applicationContext)
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = DarkColors) {
@@ -71,6 +73,7 @@ class MainActivity : ComponentActivity() {
 private fun ToolboxApp() {
     val vm: ToolboxViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var tab by remember { mutableStateOf(Tab.STATUS) }
 
     Scaffold(
@@ -89,7 +92,16 @@ private fun ToolboxApp() {
     ) { padding ->
         val mod = Modifier.padding(padding)
         when (tab) {
-            Tab.STATUS -> StatusScreen(mod, state, vm::refresh)
+            Tab.STATUS -> StatusScreen(
+                mod, state, vm::refresh,
+                onCheckUpdate = vm::checkForUpdates,
+                onInstallUpdate = vm::installUpdate,
+                onDismissUpdate = vm::dismissUpdate,
+                onAutoUpdate = vm::setAutoUpdate,
+                onOpenReleases = {
+                    com.the412banner.pocketfit.core.AssetTools.openUrl(ctx, state.update.releaseUrl)
+                },
+            )
             Tab.BACKUP -> BackupScreen(mod, state, vm::runBackup, vm::clearLog)
             Tab.ROOT -> RootScreen(mod, state, vm::setSource, vm::runRoot, vm::reboot, vm::clearLog)
             Tab.DISPLAY -> DisplayScreen(mod)

@@ -23,6 +23,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -154,10 +155,20 @@ private fun NoPrivilegeNotice() {
 // ---------------------------------------------------------------------------
 
 @Composable
-fun StatusScreen(modifier: Modifier, state: UiState, onRefresh: () -> Unit) {
+fun StatusScreen(
+    modifier: Modifier,
+    state: UiState,
+    onRefresh: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onDismissUpdate: () -> Unit,
+    onAutoUpdate: (Boolean) -> Unit,
+    onOpenReleases: () -> Unit,
+) {
     val s = state.status
     ScreenColumn(modifier) {
         TitleCard("Pocket FIT Toolbox", "Root & recovery kit for the AYANEO Konkr Pocket FIT")
+        UpdateBanner(state.update, onInstallUpdate, onDismissUpdate, onOpenReleases)
         WarningBanner("Rooting may void your warranty and can brick a device. Back up your boot images FIRST.")
         if (s == null) {
             InfoCard { Text("Reading device status…") }
@@ -185,6 +196,70 @@ fun StatusScreen(modifier: Modifier, state: UiState, onRefresh: () -> Unit) {
             Text("2.  Apps tab → install Magisk v29", color = Color(0xFF9FB0C0))
             Text("3.  Root tab → patch & flash, then reboot", color = Color(0xFF9FB0C0))
             Text("4.  Open Magisk → Update for full setup", color = Color(0xFF9FB0C0))
+        }
+
+        UpdateSettingsCard(state.update, onCheckUpdate, onAutoUpdate)
+    }
+}
+
+@Composable
+private fun UpdateBanner(
+    u: UpdateUiState,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenReleases: () -> Unit,
+) {
+    if (!u.available || u.dismissed) return
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFF10231A)),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Update available — ${u.latestTag}", fontWeight = FontWeight.Bold, color = Color(0xFF6FE0A6))
+            Text("You're on v${u.currentVersion}.", color = Color(0xFF9FB0C0))
+            u.installMessage?.let { Text(it, color = Color(0xFF9FB0C0)) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onOpenReleases, modifier = Modifier.weight(1f)) { Text("What's changed") }
+                Button(
+                    onClick = onInstall,
+                    enabled = !u.installing,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF33D17A)),
+                ) { Text(if (u.installing) "Working…" else "Update now") }
+            }
+            OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Dismiss") }
+        }
+    }
+}
+
+@Composable
+private fun UpdateSettingsCard(
+    u: UpdateUiState,
+    onCheck: () -> Unit,
+    onAutoUpdate: (Boolean) -> Unit,
+) {
+    InfoCard {
+        Text("App updates", fontWeight = FontWeight.Bold)
+        KeyVal("Installed", "v${u.currentVersion}")
+        KeyVal("Latest", u.latestTag ?: "—")
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto-update", fontWeight = FontWeight.SemiBold)
+                Text(
+                    "When on (root only), the newest release is downloaded and installed " +
+                        "silently. When off, you just get the banner above.",
+                    color = Color(0xFF9FB0C0),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(checked = u.autoUpdate, onCheckedChange = onAutoUpdate)
+        }
+        OutlinedButton(onClick = onCheck, enabled = !u.checking, modifier = Modifier.fillMaxWidth()) {
+            Text(if (u.checking) "Checking…" else "Check for updates")
         }
     }
 }
