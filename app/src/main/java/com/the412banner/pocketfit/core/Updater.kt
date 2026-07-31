@@ -37,23 +37,25 @@ object Updater {
     )
 
     /** Fetch the latest release. Returns null on any network/parse failure. */
-    fun fetchLatest(): Release? = try {
-        val json = httpGet(RELEASES_API) ?: return null
-        val o = JSONObject(json)
-        val tag = o.getString("tag_name")
-        val page = o.optString("html_url", RELEASES_PAGE)
-        val notes = o.optString("body", "")
-        var apk: String? = null
-        val assets = o.optJSONArray("assets")
-        if (assets != null) for (i in 0 until assets.length()) {
-            val a = assets.getJSONObject(i)
-            if (a.optString("name").endsWith(".apk", true)) {
-                apk = a.optString("browser_download_url"); break
+    fun fetchLatest(): Release? {
+        return try {
+            val json = httpGet(RELEASES_API) ?: return null
+            val o = JSONObject(json)
+            val tag = o.getString("tag_name")
+            val page = o.optString("html_url", RELEASES_PAGE)
+            val notes = o.optString("body", "")
+            var apk: String? = null
+            val assets = o.optJSONArray("assets")
+            if (assets != null) for (i in 0 until assets.length()) {
+                val a = assets.getJSONObject(i)
+                if (a.optString("name").endsWith(".apk", true)) {
+                    apk = a.optString("browser_download_url"); break
+                }
             }
+            Release(tag = tag, versionName = tag.trimStart('v', 'V'), apkUrl = apk, pageUrl = page, notes = notes)
+        } catch (e: Exception) {
+            null
         }
-        Release(tag = tag, versionName = tag.trimStart('v', 'V'), apkUrl = apk, pageUrl = page, notes = notes)
-    } catch (e: Exception) {
-        null
     }
 
     /** True when [remoteTag] semver-compares strictly newer than [localVersion]. */
