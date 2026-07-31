@@ -27,8 +27,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Caches the Gradle user home (deps, wrapper, build cache + configuration
+      # cache) and restores it across runs, keyed on the gradle/wrapper files.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-includes: |
+            caches
+            notifications
+            wrapper
 
       - name: Build release APK (testkey-signed)
         run: ./gradlew --no-daemon assembleRelease
@@ -43,7 +51,7 @@ jobs:
       - name: Verify signature (v1/v2/v3)
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs -v out/PocketFit-Toolbox.apk | tee out/signature.txt
+          "$APKSIGNER" verify --min-sdk-version 19 --print-certs -v out/PocketFit-Toolbox.apk | tee out/signature.txt
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
