@@ -47,7 +47,7 @@ import com.the412banner.pocketfit.core.RootFlow
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ScreenColumn(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun ScreenColumn(modifier: Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -58,7 +58,7 @@ private fun ScreenColumn(modifier: Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TitleCard(title: String, subtitle: String? = null) {
+internal fun TitleCard(title: String, subtitle: String? = null) {
     Column {
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (subtitle != null) {
@@ -68,14 +68,14 @@ private fun TitleCard(title: String, subtitle: String? = null) {
 }
 
 @Composable
-private fun InfoCard(content: @Composable () -> Unit) {
+internal fun InfoCard(content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }
 
 @Composable
-private fun KeyVal(k: String, v: String, valueColor: Color = Color.Unspecified) {
+internal fun KeyVal(k: String, v: String, valueColor: Color = Color.Unspecified) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(k, color = Color(0xFF9FB0C0))
         Text(v, fontWeight = FontWeight.SemiBold, color = valueColor)
@@ -83,7 +83,7 @@ private fun KeyVal(k: String, v: String, valueColor: Color = Color.Unspecified) 
 }
 
 @Composable
-private fun WarningBanner(text: String) {
+internal fun WarningBanner(text: String) {
     Card(
         Modifier.fillMaxWidth(),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFF3A2A00)),
@@ -98,7 +98,7 @@ private fun WarningBanner(text: String) {
 }
 
 @Composable
-private fun LogConsole(lines: List<String>, busy: Boolean, success: Boolean?) {
+internal fun LogConsole(lines: List<String>, busy: Boolean, success: Boolean?) {
     if (lines.isEmpty() && !busy) return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
@@ -142,7 +142,7 @@ private fun LogConsole(lines: List<String>, busy: Boolean, success: Boolean?) {
 }
 
 @Composable
-private fun NoPrivilegeNotice() {
+internal fun NoPrivilegeNotice() {
     WarningBanner(
         "No privilege backend detected. On a stock Pocket FIT this app needs the vendor " +
             "/product/bin/xsu helper (present out of the box). If you've already rooted, grant " +
