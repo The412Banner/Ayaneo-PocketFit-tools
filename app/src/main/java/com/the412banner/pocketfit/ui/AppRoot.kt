@@ -67,7 +67,7 @@ enum class Screen(val label: String, val icon: ImageVector, val title: String, v
     DISPLAY("Display", Icons.Rounded.Tune, "Display", "Colour, scaling, refresh rate"),
     NPU("NPU", Icons.Rounded.Memory, "NPU", "The Pocket FIT's AI chip"),
     APPS("Apps", Icons.Rounded.Apps, "Apps & modules", "Bundled helpers"),
-    FIRMWARE("Firmware", Icons.Rounded.SystemUpdate, "Firmware / OTA", "Stock firmware sources"),
+    FIRMWARE("OTA", Icons.Rounded.SystemUpdate, "Firmware / OTA", "Stock firmware sources"),
 }
 
 @Composable

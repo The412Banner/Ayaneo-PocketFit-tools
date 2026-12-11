@@ -70,7 +70,7 @@ fun NpuScreen(wide: Boolean, magiskInstalled: Boolean, refreshTick: Int) {
     val s = st.status
     val canOp = st.backend != Backend.NONE
     val idle = st.busy == null
-    val locked = st.loaded && canOp && !s.supported
+    val locked = st.loaded && canOp && !s.supported && !s.builtIn
     val starting = st.busy == "on"
     val testing = st.busy == "tests"
     val moduleOn = s.module == Npu.ModuleState.ON || s.module == Npu.ModuleState.PENDING
@@ -95,6 +95,7 @@ fun NpuScreen(wide: Boolean, magiskInstalled: Boolean, refreshTick: Int) {
                     Text(
                         when {
                             !st.loaded -> "Reading the NPU state."
+                            s.builtIn -> "Built in on this device. Nothing to turn on."
                             s.running && moduleOn -> "Turns on by itself at every start."
                             s.running -> "Stays on until the next restart."
                             locked -> "Not supported here. Nothing will be loaded."
@@ -140,7 +141,7 @@ fun NpuScreen(wide: Boolean, magiskInstalled: Boolean, refreshTick: Int) {
                         Npu.ModuleState.PENDING -> "On from the next restart."
                         Npu.ModuleState.OFF -> "Module is switched off."
                         Npu.ModuleState.REMOVING -> "Removed at the next restart."
-                        Npu.ModuleState.NONE -> if (magiskInstalled) "Installs a Magisk module." else "Needs Magisk root (Root tab)."
+                        Npu.ModuleState.NONE -> if (s.builtIn) "Not needed here." else if (magiskInstalled) "Installs a Magisk module." else "Needs Magisk root (Root tab)."
                     },
                 )
             }

@@ -11,8 +11,8 @@ android {
         applicationId = "com.the412banner.pocketfit"
         minSdk = 29
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
     }
 
     // AOSP platform testkey (PUBLIC key, safe to commit). A stable signature is

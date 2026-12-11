@@ -29,9 +29,12 @@ object Npu {
         val rpcd: String = "",
         val module: ModuleState = ModuleState.NONE,
         val bootLog: String = "",
+        val loaded: Boolean = false,
     ) {
         val supported get() = model == MODEL_OK && kernel == KERNEL_OK
         val running get() = npu == "running"
+        /** NPU already on without our kernel module (e.g. Pocket FIT Elite: on from the factory). */
+        val builtIn get() = running && !loaded && module == ModuleState.NONE && !supported
     }
 
     data class Result(val code: Int, val lines: List<String>) {
@@ -87,6 +90,7 @@ object Npu {
                 else -> ModuleState.NONE
             },
             bootLog = kv["bootlog"].orEmpty(),
+            loaded = (kv["loaded"]?.toIntOrNull() ?: 0) > 0,
         )
     }
 

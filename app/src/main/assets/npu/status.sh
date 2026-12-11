@@ -14,3 +14,4 @@ m=none
 [ -d /data/adb/modules_update/fitnpu ] && m=pending
 echo "module=$m"
 echo "bootlog=$(tail -n 1 $d/npu.log 2>/dev/null)"
+echo "loaded=$(grep -c '^npu_enable ' /proc/modules 2>/dev/null)"

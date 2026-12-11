@@ -30,8 +30,9 @@ Everything below lives in a single Android app (`app/`), so no manual scripting 
 - **Backup** — dumps `boot_a`, `boot_b`, `init_boot_a`, `init_boot_b` to `/sdcard/bootbackup`. Do this first.
 - **Root** — pick a payload source (offline-bundled / GitHub mirror / original) and patch + flash `init_boot` with a live console. Reboot is a deliberate button, never automatic.
 - **Display** — tune your screen live (no reboot): **Screen Color** with 12 presets + manual saturation/contrast/RGB/warmth (via the SurfaceFlinger color matrix), **DPI**, **resolution**, **refresh rate** (60/90/120/144/Auto), and font/animation tweaks. Every apply has a **10-second auto-revert** — look at the result and it snaps back unless you tap *Keep*, so a bad setting can never strand you. Optional *Apply on boot* re-applies your color automatically.
+- **NPU** — turn on the Pocket FIT's AI chip (Hexagon NPU), which ships switched off. **Turn on now** works until the next restart and needs no Magisk; **Turn on at every start** installs a small Magisk module that does it about 10 seconds after each boot (and switches itself off if a start ever crashes). Eight built-in checks confirm the NPU really runs code and show what the chip can do. Nothing is flashed. Only runs on the Pocket FIT with kernel `6.1.75-android14-11-maybe-dirty`; on the Pocket FIT Elite, where the NPU is on from the factory, the tab just shows it and runs the checks.
 - **Apps** — one-tap install for the bundled **Magisk**, **Scene**, and **BatteryLog**, plus the **lmkd Cushion** module (stops low-memory kill-storms) and export of **YetAnotherBootloopProtector**. *(Franco Kernel Manager is paid software — linked to Google Play, not bundled.)*
-- **Firmware** — quick links to AYANEO downloads, the manual OTA release, the original root guide, and Discord.
+- **OTA** — quick links to AYANEO downloads, the manual OTA release, the original root guide, and Discord.
 
 The Magisk payload is **bundled inside the APK**, so the offline root path needs no internet.
 
@@ -45,7 +46,7 @@ The Magisk payload is **bundled inside the APK**, so the offline root path needs
 
 | Release | Contents |
 |---|---|
-| **Pocket FIT Toolbox** (`v1.2.0`, Latest) | The signed app APK — install this |
+| **Pocket FIT Toolbox** (`v1.3.0`, Latest) | The signed app APK — install this. Also carries `PocketFIT-NPU-v1.0.0.zip`: the NPU module and script on their own, with plain instructions, for people who don't want the app |
 | **lmkd Cushion** (`lmkd-cushion-v1.0`) | Flashable Magisk module — stops low-memory kill-storms |
 | **Boot Backups** | Stock boot partition images captured before rooting |
 | **Konkr Root Pack** | Root scripts + Magisk + Scene + bootloop-protector module |
@@ -129,6 +130,8 @@ Release builds are signed with the AOSP `testkey` (v1 + v2 + v3) so in-app self-
 ---
 
 ## Credits
+
+NPU switch-on method and kernel module source by [yantalibal-null](https://github.com/yantalibal-null) ([Nexagon-sm8750](https://github.com/yantalibal-null/Nexagon-sm8750), GPL-2.0), with device-tree hints from the Armada OS project.
 
 Core root method originally written by [@sunflower2333](https://github.com/sunflower2333) — original guide: <https://kancy.life/2025/11/04/APS_OKEY_ROOT/>. The scripts here are lightly modified to redirect or bundle the payload; all credit for the method belongs to the original author.
 

@@ -36,7 +36,7 @@ data class NpuUiState(
 )
 
 private fun defaultTests() = listOf(
-    NpuTest("dev", "Device and kernel", "Pocket FIT on the tested kernel"),
+    NpuTest("dev", "Device and kernel", "Tested device, or NPU built in"),
     NpuTest("state", "NPU state", "The NPU processor is running"),
     NpuTest("node", "NPU device node", "Apps have a way to reach the NPU"),
     NpuTest("svc", "NPU service", "vendor.cdsprpcd is running"),
@@ -108,8 +108,8 @@ class NpuViewModel(app: Application) : AndroidViewModel(app) {
         return when (id) {
             "dev" -> {
                 val s = Npu.status(ctx, b)
-                line("   ${s.model} / ${s.kernel}")
-                s.supported
+                line("   ${s.model} / ${s.kernel}" + if (s.builtIn) " (NPU is built in)" else "")
+                s.supported || s.builtIn
             }
             "state" -> {
                 val s = Npu.status(ctx, b)
