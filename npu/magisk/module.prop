@@ -1,0 +1,6 @@
+id=fitnpu
+name=Pocket FIT NPU (Hexagon CDSP on)
+version=v1.0.0
+versionCode=1
+author=The412Banner
+description=Turns on the Pocket FIT (G3 Gen 3) Hexagon NPU about 10 s after every boot. Skips other devices/kernels. Disables itself if a boot attempt crashed. Log: module folder npu.log.

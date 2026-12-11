@@ -47,6 +47,7 @@ The Magisk payload is **bundled inside the APK**, so the offline root path needs
 | Release | Contents |
 |---|---|
 | **Pocket FIT Toolbox** (`v1.3.0`, Latest) | The signed app APK — install this. Also carries `PocketFIT-NPU-v1.0.0.zip`: the NPU module and script on their own, with plain instructions, for people who don't want the app |
+| **Pocket FIT NPU** (`pocketfit-npu-v1.0.0`) | `PocketFIT-NPU-v1.0.0.zip` — the NPU Magisk module and one-time script on their own, with plain instructions. Files are also in [`npu/`](npu) |
 | **lmkd Cushion** (`lmkd-cushion-v1.0`) | Flashable Magisk module — stops low-memory kill-storms |
 | **Boot Backups** | Stock boot partition images captured before rooting |
 | **Konkr Root Pack** | Root scripts + Magisk + Scene + bootloop-protector module |
