@@ -1,116 +1,57 @@
 package com.the412banner.pocketfit
 
+import android.os.Build
 import android.os.Bundle
+import android.util.DisplayMetrics
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.the412banner.pocketfit.ui.AppsScreen
-import com.the412banner.pocketfit.ui.BackupScreen
-import com.the412banner.pocketfit.ui.DisplayScreen
-import com.the412banner.pocketfit.ui.FirmwareScreen
-import com.the412banner.pocketfit.ui.NpuScreen
-import com.the412banner.pocketfit.ui.RootScreen
-import com.the412banner.pocketfit.ui.StatusScreen
-import com.the412banner.pocketfit.ui.ToolboxViewModel
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.the412banner.pocketfit.ui.AppRoot
+import com.the412banner.pocketfit.ui.components.LocalAppDensity
+import com.the412banner.pocketfit.ui.theme.FitTheme
 import com.the412banner.pocketfit.work.UpdateWorker
 
-private enum class Tab(val label: String, val icon: ImageVector) {
-    STATUS("Status", Icons.Filled.Info),
-    BACKUP("Backup", Icons.Filled.Backup),
-    ROOT("Root", Icons.Filled.Security),
-    DISPLAY("Display", Icons.Filled.Tune),
-    NPU("NPU", Icons.Filled.Memory),
-    APPS("Apps", Icons.Filled.Apps),
-    FIRMWARE("Firmware", Icons.Filled.SystemUpdate),
-}
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF33D17A),
-    onPrimary = Color(0xFF06210F),
-    secondary = Color(0xFF6FE0A6),
-    background = Color(0xFF0B0F14),
-    surface = Color(0xFF11161D),
-    error = Color(0xFFFF6B6B),
-)
+/**
+ * The app draws at one fixed size whatever display size or font size the system uses (the Display tab
+ * changes both): the short screen side is always [DESIGN_SHORT_DP].
+ */
+private const val DESIGN_SHORT_DP = 480f
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         UpdateWorker.schedule(applicationContext)
-        enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme = DarkColors) {
-                ToolboxApp()
-            }
-        }
-    }
-}
-
-@Composable
-private fun ToolboxApp() {
-    val vm: ToolboxViewModel = viewModel()
-    val state by vm.state.collectAsStateWithLifecycle()
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var tab by remember { mutableStateOf(Tab.STATUS) }
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { tab = t },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label) },
-                    )
+            val config = LocalConfiguration.current
+            val shortPx = remember(config) { shortSidePx() }
+            val density = Density(shortPx / DESIGN_SHORT_DP, 1f)
+            CompositionLocalProvider(LocalDensity provides density, LocalAppDensity provides density) {
+                FitTheme {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { AppRoot() }
                 }
             }
         }
-    ) { padding ->
-        val mod = Modifier.padding(padding)
-        when (tab) {
-            Tab.STATUS -> StatusScreen(
-                mod, state, vm::refresh,
-                onCheckUpdate = vm::checkForUpdates,
-                onInstallUpdate = vm::installUpdate,
-                onDismissUpdate = vm::dismissUpdate,
-                onAutoUpdate = vm::setAutoUpdate,
-                onOpenReleases = {
-                    com.the412banner.pocketfit.core.AssetTools.openUrl(ctx, state.update.releaseUrl)
-                },
-            )
-            Tab.BACKUP -> BackupScreen(mod, state, vm::runBackup, vm::clearLog)
-            Tab.ROOT -> RootScreen(mod, state, vm::setSource, vm::runRoot, vm::reboot, vm::clearLog)
-            Tab.DISPLAY -> DisplayScreen(mod)
-            Tab.NPU -> NpuScreen(mod, state.status?.magiskInstalled == true)
-            Tab.APPS -> AppsScreen(mod, state, vm::installModule, vm::exportModule, vm::clearLog)
-            Tab.FIRMWARE -> FirmwareScreen(mod)
+    }
+
+    private fun shortSidePx(): Int {
+        val wm = getSystemService(WindowManager::class.java)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = wm.maximumWindowMetrics.bounds
+            minOf(b.width(), b.height())
+        } else {
+            val m = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealMetrics(m)
+            minOf(m.widthPixels, m.heightPixels)
         }
     }
 }
